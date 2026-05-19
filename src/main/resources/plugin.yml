@@ -1,0 +1,10 @@
+name: DailyRewards
+version: '1.0.0'
+main: io.Sriptirc_wp_1258.dailyrewards.Dailyrewards
+api-version: '1.21'
+authors: ['wp:1258']
+description: '签到与在线奖励插件，支持每日签到和按玩家游戏时间发放在线奖励'
+commands:
+    qd:
+        description: '每日签到指令'
+        aliases: ['sign', 'qiandao']

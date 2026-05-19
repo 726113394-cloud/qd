@@ -1,0 +1,65 @@
+# ============================================
+# DailyRewards 配置文件
+# ScriptIrc-config-version: 2
+# ============================================
+
+# ---- 签到奖励 ----
+# 每天首次签到发放的奖励
+# type: command / item / message
+# command: 执行控制台指令（可用 %player% 占位符）
+# item: 给予物品（格式: MATERIAL:数量）
+# message: 发送消息给玩家
+sign-rewards:
+  - type: command
+    value: "give %player% diamond 1"
+  - type: command
+    value: "eco give %player% 100"
+  - type: message
+    value: "&a✓ 签到成功！获得 1 个钻石和 100 金币！"
+
+# 签到提示消息
+sign-message:
+  - "&e========== &6每日签到 &e=========="
+  - "&a✓ 签到成功！"
+  - "&f已获得签到奖励，明天再来吧！"
+  - "&e=============================="
+
+# 重复签到提示（今天已经签过）
+already-signed-message:
+  - "&c你今天已经签到过了！"
+  - "&e明天再来吧～"
+
+# ---- 里程碑奖励（累计签到天数奖励） ----
+# 当玩家累计签到达到指定天数时，额外发放的奖励
+# 可用占位符: %player% %days%
+# 格式: 天数:
+#         rewards:
+#           - type: command/item/message
+#             value: "..."
+milestone-rewards:
+  20:
+    rewards:
+      - type: command
+        value: "eco give %player% 1000"
+      - type: message
+        value: "&e✦ 累计签到 20 天！获得 1000 金币额外奖励！"
+  50:
+    rewards:
+      - type: command
+        value: "give %player% netherite_ingot 1"
+      - type: message
+        value: "&6✦ 累计签到 50 天！获得 1 个下界合金锭！"
+
+# ---- 在线奖励 ----
+# 玩家每在线指定时长（分钟，按玩家个人游戏时间计算）发放一次奖励
+# interval-minutes: 奖励间隔（分钟）
+online-reward:
+  enabled: true
+  interval-minutes: 10
+  rewards:
+    - type: command
+      value: "give %player% emerald 1"
+    - type: command
+      value: "eco give %player% 50"
+    - type: message
+      value: "&b✦ 在线奖励：已在线 %minutes% 分钟，获得 1 个绿宝石和 50 金币！"
