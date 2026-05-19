@@ -6,6 +6,7 @@ import io.Sriptirc_wp_1258.dailyrewards.data.PlayerDataManager;
 import io.Sriptirc_wp_1258.dailyrewards.data.PlayerDataManager.PlayerRecord;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -14,6 +15,7 @@ import org.bukkit.entity.Player;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.UUID;
 
 public class QdCommand implements CommandExecutor {
 
@@ -31,6 +33,12 @@ public class QdCommand implements CommandExecutor {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        // ---- 子命令: list [日期] ----
+        if (args.length >= 1 && args[0].equalsIgnoreCase("list")) {
+            return handleList(sender, args);
+        }
+
+        // ---- 签到 ----
         if (!(sender instanceof Player)) {
             sender.sendMessage("只有玩家才能签到！");
             return true;
@@ -72,6 +80,55 @@ public class QdCommand implements CommandExecutor {
             player.sendMessage(ChatColor.translateAlternateColorCodes('&', msg));
         }
 
+        return true;
+    }
+
+    /**
+     * 处理 list 子命令：查看某天已签到的玩家列表
+     */
+    private boolean handleList(CommandSender sender, String[] args) {
+        String targetDate;
+        if (args.length >= 2) {
+            // 把后面的参数用 - 拼起来，支持空格分隔的日期: 2025 01 15
+            StringBuilder sb = new StringBuilder();
+            for (int i = 1; i < args.length; i++) {
+                if (i > 1) sb.append("-");
+                sb.append(args[i]);
+            }
+            targetDate = sb.toString();
+            // 简单校验日期格式 yyyy-MM-dd
+            if (!targetDate.matches("\\d{4}-\\d{2}-\\d{2}")) {
+                sender.sendMessage(ChatColor.RED + "日期格式错误，请使用: /qd list 2025 01 15");
+                return true;
+            }
+        } else {
+            targetDate = LocalDate.now().format(DATE_FMT);
+        }
+
+        List<UUID> uuids = dataManager.getSignedPlayersByDate(targetDate);
+
+        sender.sendMessage(ChatColor.translateAlternateColorCodes('&',
+            "&e========== &6" + targetDate + " 签到列表 &e=========="));
+        sender.sendMessage(ChatColor.translateAlternateColorCodes('&',
+            "&f已签到人数: &a" + uuids.size()));
+
+        if (uuids.isEmpty()) {
+            sender.sendMessage(ChatColor.GRAY + "暂无玩家签到记录。");
+        } else {
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < uuids.size(); i++) {
+                if (i > 0) sb.append("&7, ");
+                // 尝试获取玩家名，离线也能通过 OfflinePlayer 拿到
+                OfflinePlayer op = Bukkit.getOfflinePlayer(uuids.get(i));
+                String name = op.getName();
+                sb.append("&f").append(name != null ? name : uuids.get(i).toString().substring(0, 8) + "...");
+            }
+            sender.sendMessage(ChatColor.translateAlternateColorCodes('&',
+                "&7玩家: " + sb.toString()));
+        }
+
+        sender.sendMessage(ChatColor.translateAlternateColorCodes('&',
+            "&e========================================"));
         return true;
     }
 

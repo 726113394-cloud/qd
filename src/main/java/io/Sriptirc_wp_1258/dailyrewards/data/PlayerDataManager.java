@@ -4,6 +4,8 @@ import io.Sriptirc_wp_1258.dailyrewards.Dailyrewards;
 
 import java.io.File;
 import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 public class PlayerDataManager {
@@ -36,6 +38,13 @@ public class PlayerDataManager {
                     "  last_reward_ticks LONG DEFAULT 0" +      // 上次在线奖励发放时的累计刻数
                     ")"
                 );
+
+                // 迁移：旧表可能没有 total_sign_days 列，尝试添加（忽略已存在错误）
+                try {
+                    stmt.execute("ALTER TABLE player_data ADD COLUMN total_sign_days INTEGER DEFAULT 0");
+                } catch (SQLException ignored) {
+                    // 列已存在，忽略
+                }
             }
         } catch (Exception e) {
             plugin.getLogger().severe("无法初始化 SQLite 数据库: " + e.getMessage());
@@ -139,6 +148,29 @@ public class PlayerDataManager {
         } catch (SQLException e) {
             e.printStackTrace();
         }
+    }
+
+    /**
+     * 查询某天已签到的所有玩家 UUID
+     * @param date 日期 yyyy-MM-dd
+     * @return UUID 列表
+     */
+    public List<UUID> getSignedPlayersByDate(String date) {
+        List<UUID> list = new ArrayList<>();
+        String sql = "SELECT uuid FROM player_data WHERE last_sign_date = ?";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, date);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                try {
+                    list.add(UUID.fromString(rs.getString("uuid")));
+                } catch (IllegalArgumentException ignored) {
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return list;
     }
 
     public void close() {
